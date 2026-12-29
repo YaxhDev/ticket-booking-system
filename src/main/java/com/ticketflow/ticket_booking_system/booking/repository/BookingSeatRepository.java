@@ -1,0 +1,18 @@
+package com.ticketflow.ticket_booking_system.booking.repository;
+
+import com.ticketflow.ticket_booking_system.booking.entity.BookingSeat;
+import org.springframework.data.jpa.repository.JpaRepository;
+
+import java.util.List;
+
+public interface BookingSeatRepository extends JpaRepository<BookingSeat, Long> {
+
+    List<BookingSeat> findByBookingId(Long bookingId);
+
+    List<BookingSeat> findByShowSeatId(Long showSeatId);
+
+    boolean existsByBookingIdAndShowSeatId(
+            Long bookingId, Long showSeatId);
+
+    long countByBookingId(Long bookingId);
+}

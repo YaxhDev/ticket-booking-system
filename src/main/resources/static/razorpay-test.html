@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>TicketFlow Payment Test</title>
+
+    <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+</head>
+
+<body>
+
+<h2>TicketFlow - Razorpay Test</h2>
+
+<p>Amount: ₹250</p>
+
+<label>Razorpay Test Key ID</label>
+<input id="keyId" placeholder="rzp_test_...">
+
+<br><br>
+
+<label>Gateway Order ID</label>
+<input id="orderId" placeholder="order_...">
+
+<br><br>
+
+<label>Database Payment ID</label>
+<input id="paymentId" type="number" min="1">
+
+<br><br>
+
+<button onclick="makePayment()">Pay ₹250</button>
+
+<h3>Payment Verification Response</h3>
+
+<pre id="result"></pre>
+
+<script>
+    function makePayment() {
+
+        const keyId = document.getElementById("keyId").value.trim();
+        const orderId = document.getElementById("orderId").value.trim();
+        const paymentId = Number(document.getElementById("paymentId").value);
+
+        if (!keyId.startsWith("rzp_test_")
+            || !orderId.startsWith("order_")
+            || !Number.isSafeInteger(paymentId)
+            || paymentId <= 0) {
+
+            alert("Enter valid test payment details");
+            return;
+        }
+
+        const options = {
+            key: keyId,
+            amount: 25000,
+            currency: "INR",
+            name: "TicketFlow",
+            description: "Movie Ticket Booking",
+            order_id: orderId,
+
+            handler: function (response) {
+
+                const verificationRequest = {
+                    paymentId: paymentId,
+                    gatewayOrderId: response.razorpay_order_id,
+                    gatewayPaymentId: response.razorpay_payment_id,
+                    signature: response.razorpay_signature
+                };
+
+                document.getElementById("result").textContent =
+                    JSON.stringify(verificationRequest, null, 4);
+            }
+        };
+
+        const razorpay = new Razorpay(options);
+        razorpay.open();
+    }
+</script>
+
+</body>
+</html>
